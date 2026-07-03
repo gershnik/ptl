@@ -59,11 +59,15 @@ namespace ptl::inline v0 {
     requires(PTL_ERROR_REQ(err)) {
         errno = 0;
         const char * str = ::strsignal(sig);
+    //on NetBSD strsignal never fails and garbages errno
+    #ifndef __NetBSD__
         if (errno) {
             str = "";
             handleError(PTL_ERROR_REF(err), errno, "strsignal({}) failed", sig);
         }
-        return str;
+    #endif
+        clearError(PTL_ERROR_REF(err));
+        return str ? str : "";
     }
     #endif
 

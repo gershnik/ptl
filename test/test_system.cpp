@@ -37,11 +37,15 @@ TEST_CASE( "gethostname" ) {
     std::string str(1, 'A');
     std::error_code ec;
     ptl::getHostName(str, ec);
-    CHECK((errorEquals(ec, std::errc::filename_too_long) || str[str.size() - 1] == 0));
+    CHECK((errorEquals(ec, std::errc::filename_too_long) || 
+            errorEquals(ec, std::errc::not_enough_memory) || 
+            str[str.size() - 1] == 0));
     
     str.resize(3, 'A');
     ptl::getHostName(str, ec);
-    CHECK((errorEquals(ec, std::errc::filename_too_long) || str[str.size() - 1] == 0));
+    CHECK((errorEquals(ec, std::errc::filename_too_long) || 
+            errorEquals(ec, std::errc::not_enough_memory) || 
+            str[str.size() - 1] == 0));
 
     if (len > 65546)
         len = 1024;

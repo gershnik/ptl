@@ -149,8 +149,14 @@ TEST_CASE("ChildProcess lifecycle") {
 }
 
 TEST_CASE("wait with WNOHANG") {
+    //prevent doctest SIGTERM handler to act in a fast fork/exec child
+    SpawnAttr attr;
+    attr.setFlags(POSIX_SPAWN_SETSIGDEF);
+    SignalSet resetToDefault;
+    resetToDefault.add(SIGTERM);
+    attr.setSigDefault(resetToDefault);
     auto proc = spawn({"tail", "-f", "/dev/null"},
-                      SpawnSettings().usePath());
+                      SpawnSettings().usePath().attr(attr));
     
     auto immediate = proc.wait(WNOHANG);
     CHECK(!immediate.has_value());            // still running
@@ -171,8 +177,15 @@ TEST_CASE("wait with WNOHANG") {
 }
 
 TEST_CASE("ProcessLike concept") {
+    //prevent doctest SIGTERM handler to act in a fast fork/exec child
+    SpawnAttr attr;
+    attr.setFlags(POSIX_SPAWN_SETSIGDEF);
+    SignalSet resetToDefault;
+    resetToDefault.add(SIGTERM);
+    attr.setSigDefault(resetToDefault);
+
     // pid_t and ChildProcess interchangeable
-    auto proc = spawn({"true"}, SpawnSettings().usePath());
+    auto proc = spawn({"true"}, SpawnSettings().usePath().attr(attr));
     
     sendSignal(proc, 0);              // ChildProcess
     sendSignal(proc.get(), 0);        // raw pid_t
@@ -182,7 +195,14 @@ TEST_CASE("ProcessLike concept") {
 }
 
 TEST_CASE("c_pid") {
-    auto proc = spawn({"true"}, SpawnSettings().usePath());
+    //prevent doctest SIGTERM handler to act in a fast fork/exec child
+    SpawnAttr attr;
+    attr.setFlags(POSIX_SPAWN_SETSIGDEF);
+    SignalSet resetToDefault;
+    resetToDefault.add(SIGTERM);
+    attr.setSigDefault(resetToDefault);
+
+    auto proc = spawn({"true"}, SpawnSettings().usePath().attr(attr));
     CHECK(c_pid(proc) == proc.get());
     CHECK(c_pid(pid_t(1234)) == 1234);
     sendSignal(proc, SIGTERM);

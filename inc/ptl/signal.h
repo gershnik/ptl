@@ -57,17 +57,20 @@ namespace ptl::inline v0 {
 
     inline auto signalMessage(int sig, PTL_ERROR_REF_ARG(err)) -> std::string 
     requires(PTL_ERROR_REQ(err)) {
-        errno = 0;
-        const char * str = ::strsignal(sig);
     //on NetBSD strsignal never fails and garbages errno
     #ifndef __NetBSD__
+        errno = 0;
+        const char * str = ::strsignal(sig);
         if (errno) {
             str = "";
             handleError(PTL_ERROR_REF(err), errno, "strsignal({}) failed", sig);
+        } else {
+            clearError(PTL_ERROR_REF(err));
         }
+    #else
+        const char * str = ::strsignal(sig);
     #endif
-        clearError(PTL_ERROR_REF(err));
-        return str ? str : "";
+        return str;
     }
     #endif
 

@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+## [1.10] - 2026-07-02
+
 ### Fixed
 - `mkdirat` presence is now detected during configuration rather than assumed. 
 
@@ -133,3 +135,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.7]: https://github.com/gershnik/ptl/releases/v1.7
 [1.8]: https://github.com/gershnik/ptl/releases/v1.8
 [1.9]: https://github.com/gershnik/ptl/releases/v1.9
+[1.10]: https://github.com/gershnik/ptl/releases/v1.10

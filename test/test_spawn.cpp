@@ -65,7 +65,8 @@ TEST_CASE( "spawn" ) {
 
     //Android and OpenBSD don't error on invalid executable,
     //they simply fork/execs so you can only wait on child and "see"
-    #if !defined(__ANDROID__) && !defined(__OpenBSD__)
+    //Haiku doesn't seem to support file actions
+    #if !defined(__ANDROID__) && !defined(__OpenBSD__) && !defined(__HAIKU__)
 
     //QEMU user emulation also doesn't check path existence
     if (getenv("QEMU_LD_PREFIX") == nullptr) {
@@ -176,7 +177,7 @@ TEST_CASE("wait with WNOHANG") {
 
 TEST_CASE("ProcessLike concept") {
     // pid_t and ChildProcess interchangeable
-    auto proc = spawn({"true"}, SpawnSettings().usePath());
+    auto proc = spawn({"sleep", "10"}, SpawnSettings().usePath());
 
     //wait for stupid fork/exec systems like OpenBSD to actually exec
     //so that our doctest signal handlers aren't active
@@ -190,7 +191,7 @@ TEST_CASE("ProcessLike concept") {
 }
 
 TEST_CASE("c_pid") {
-    auto proc = spawn({"true"}, SpawnSettings().usePath());
+    auto proc = spawn({"sleep", "10"}, SpawnSettings().usePath());
     CHECK(c_pid(proc) == proc.get());
     CHECK(c_pid(pid_t(1234)) == 1234);
 

@@ -56,6 +56,7 @@ PRIVATE
     $<$<BOOL:${WIN32}>:ws2_32.lib>
     $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<NOT:$<BOOL:${ANDROID}>>>:pthread>
     $<$<PLATFORM_ID:SunOS>:socket>
+    $<$<PLATFORM_ID:Haiku>:network>
 )
 
 target_include_directories(tests
@@ -77,6 +78,7 @@ PRIVATE
         /wd5285 #cannot declare a specialization for 'std::tuple' (in doctest)
     >
     $<$<BOOL:${EMSCRIPTEN}>:-sNO_DISABLE_EXCEPTION_CATCHING>
+    $<$<PLATFORM_ID:Haiku>:-fPIC>
 )
 
 target_link_options(tests 

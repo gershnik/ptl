@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        remote_host: [freebsd-14, freebsd-15, openbsd-7-5, netbsd-10, alpine-3, archlinux, omnios, debian-11-armhf]
+        remote_host: [freebsd-14, freebsd-15, openbsd-7-5, netbsd-10, alpine-3, archlinux, omnios, debian-11-armhf, haiku]
         
     steps:
     - name: Run remote build

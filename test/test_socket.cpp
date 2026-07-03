@@ -62,6 +62,7 @@ TEST_CASE( "socket options" ) {
         CHECK(getSocketOption(sock, SockOptKeepAlive));
     }
 
+    #ifndef __HAIKU__
     {
         INFO("SockOptLinger");
         ::linger linger;
@@ -73,6 +74,7 @@ TEST_CASE( "socket options" ) {
         CHECK(lingerOut.l_onoff != 0);
         CHECK(linger.l_linger == lingerOut.l_linger);
     }
+    #endif
 }
 
 TEST_CASE( "byte sized socket options" ) {
@@ -92,7 +94,7 @@ TEST_CASE( "byte sized socket options" ) {
         auto sock = createSocket(PF_INET6, SOCK_DGRAM, 0);
         REQUIRE(sock);
 
-        #ifdef IPV6_MULTICAST_LOOP
+        #if defined(IPV6_MULTICAST_LOOP) && !defined(__HAIKU__)
         {
             INFO("SockOptIPv6MulticastLoop");
             setSocketOption(sock, SockOptIPv6MulticastLoop, true);

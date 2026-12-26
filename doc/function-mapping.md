@@ -17,6 +17,7 @@
 [chown()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/chown.html
 [chroot()]:         https://pubs.opengroup.org/onlinepubs/7908799/xsh/chroot.html
 [close()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/close.html
+[connect()]:        https://pubs.opengroup.org/onlinepubs/9699919799/functions/connect.html
 [dup()]:            https://pubs.opengroup.org/onlinepubs/9699919799/functions/dup.html
 [dup2()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/dup2.html
 [exec()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/exec.html
@@ -52,6 +53,7 @@
 [posix_spawnattr_init()]:               https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnattr_init.html
 [posix_spawnattr_setflags()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnattr_setflags.html
 [posix_spawnattr_setsigdefault()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnattr_setsigdefault.html
+[posix_spawnattr_setsigmask()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnattr_setsigmask.html
 [posix_spawnattr_setpgroup()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnattr_setpgroup.html
 [posix_spawn()]:    https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawn.html
 [posix_spawnp()]:   https://pubs.opengroup.org/onlinepubs/9699919799/functions/posix_spawnp.html
@@ -120,6 +122,7 @@
 |[chown()]       | `changeOwner()`              | [file.h]     | 
 |[chroot()]      | `changeRoot()`               | [file.h]     | Removed from Posix but universally available
 |[close()]       | `FileDescriptor::~FileDescriptor()`, `FileDescriptor::close()` | [file.h] | 
+|[connect()]     | `connectSocket()`            | [socket.h]   | 
 |[dup()]         | `duplicate()`                | [file.h]     | 
 |[dup2()]        | `duplicateTo()`              | [file.h]     | 
 |[exec()] family | `exec()`, `execp()`          | [spawn.h]    | An overload of `execp()` that takes environment is only available on platforms that support `execvpe()` call: [Linux][execvpe], OpenBSD.
@@ -159,6 +162,7 @@
 |[posix_spawnattr_init()], [posix_spawnattr_destroy()] | `SpawnAttr` class | [spawn.h] |
 |[posix_spawnattr_setflags()]                   | `SpawnAttr::setFlags()`            | [spawn.h] |
 |[posix_spawnattr_setsigdefault()]              | `SpawnAttr::setSigDefault()`       | [spawn.h] |
+|[posix_spawnattr_setsigmask()]                 | `SpawnAttr::setSigMask()`          | [spawn.h] |
 |[posix_spawnattr_setpgroup()]                  | `SpawnAttr::setPGroup()`           | [spawn.h] |
 |[posix_spawn()] | `spawn()`                    | [spawn.h]    | Mapped to `_spawn()` on Win32
 |[posix_spawnp()]| `spawn()`                    | [spawn.h]    | Mapped to `_spawnp()` on Win32

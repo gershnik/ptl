@@ -134,6 +134,98 @@ TEST_CASE( "read-write" ) {
     sender.join();
 }
 
+TEST_CASE( "listen-connect-accept-shutdown" ) {
+
+    auto server = createSocket(PF_INET, SOCK_STREAM, 0);
+    sockaddr_in addr = {};
+    addr.sin_family = AF_INET;
+    addr.sin_port = 0;
+    addr.sin_addr.s_addr = htonl(0x7F000001);
+    ptl::socklen_t addrLen = sizeof(addr);
+
+    bindSocket(server, reinterpret_cast<sockaddr *>(&addr), addrLen);
+    getSocketName(server, reinterpret_cast<sockaddr *>(&addr), &addrLen);
+    REQUIRE(addrLen == sizeof(addr));
+    REQUIRE(addr.sin_port != 0);
+
+    listenSocket(server, 2);
+
+    auto client = createSocket(PF_INET, SOCK_STREAM, 0);
+    //pre-existing error must be cleared on success
+    std::error_code ec = std::make_error_code(std::errc::invalid_argument);
+    connectSocket(client, reinterpret_cast<sockaddr *>(&addr), addrLen, ec);
+    REQUIRE(!ec);
+
+    sockaddr_in peer = {};
+    ptl::socklen_t peerLen = sizeof(peer);
+    auto accepted = acceptSocket(server, reinterpret_cast<sockaddr *>(&peer), &peerLen);
+    REQUIRE(accepted);
+
+    sockaddr_in clientAddr = {};
+    ptl::socklen_t clientAddrLen = sizeof(clientAddr);
+    getSocketName(client, reinterpret_cast<sockaddr *>(&clientAddr), &clientAddrLen);
+    CHECK(peerLen == clientAddrLen);
+    CHECK(peer.sin_port == clientAddr.sin_port);
+    CHECK(peer.sin_addr.s_addr == clientAddr.sin_addr.s_addr);
+
+    auto sent = sendSocket(client, "hello", 5, 0);
+    CHECK(sent == 5);
+
+    char buf[5];
+    auto received = receiveSocket(accepted, buf, sizeof(buf), MSG_WAITALL);
+    CHECK(received == 5);
+    CHECK(memcmp(buf, "hello", 5) == 0);
+
+    //peer must see end of stream after shutdown, but can still send
+    shutdownSocket(client, Shutdown::Write);
+    CHECK(receiveSocket(accepted, buf, sizeof(buf), 0) == 0);
+    CHECK(sendSocket(accepted, "world", 5, 0) == 5);
+    CHECK(receiveSocket(client, buf, sizeof(buf), MSG_WAITALL) == 5);
+    CHECK(memcmp(buf, "world", 5) == 0);
+
+    //accept without peer address
+    auto client2 = createSocket(PF_INET, SOCK_STREAM, 0);
+    connectSocket(client2, reinterpret_cast<sockaddr *>(&addr), addrLen);
+    CHECK(acceptSocket(server));
+
+    //nobody is listening on the port once the server is closed
+    server.close();
+
+    auto refused = createSocket(PF_INET, SOCK_STREAM, 0);
+    CHECK_THROWS_MATCHES(connectSocket(refused, reinterpret_cast<sockaddr *>(&addr), addrLen), 
+                         std::errc::connection_refused);
+
+    refused = createSocket(PF_INET, SOCK_STREAM, 0);
+    connectSocket(refused, reinterpret_cast<sockaddr *>(&addr), addrLen, ec);
+    CHECK(errorEquals(ec, std::errc::connection_refused));
+}
+
+#ifndef _WIN32
+
+TEST_CASE( "listen-accept-shutdown errors" ) {
+
+    auto [readEnd, writeEnd] = Pipe::create();
+
+    CHECK_THROWS_MATCHES(listenSocket(readEnd, 1), std::errc::not_a_socket);
+    CHECK_THROWS_MATCHES(acceptSocket(readEnd), std::errc::not_a_socket);
+    CHECK_THROWS_MATCHES(shutdownSocket(readEnd, Shutdown::Both), std::errc::not_a_socket);
+
+    std::error_code ec;
+    listenSocket(readEnd, 1, ec);
+    CHECK(errorEquals(ec, std::errc::not_a_socket));
+    ec.clear();
+    CHECK(!acceptSocket(readEnd, ec));
+    CHECK(errorEquals(ec, std::errc::not_a_socket));
+    ec.clear();
+    CHECK(!acceptSocket(readEnd, nullptr, nullptr, ec));
+    CHECK(errorEquals(ec, std::errc::not_a_socket));
+    ec.clear();
+    shutdownSocket(readEnd, Shutdown::Both, ec);
+    CHECK(errorEquals(ec, std::errc::not_a_socket));
+}
+
+#endif
+
 TEST_CASE("low-level socket options") {
     auto sock = createSocket(PF_INET, SOCK_STREAM, 0);
     int yes = 1;

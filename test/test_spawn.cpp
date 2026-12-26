@@ -175,6 +175,37 @@ TEST_CASE("wait with WNOHANG") {
     CHECK(!proc);
 }
 
+TEST_CASE("SpawnAttr::setSigMask") {
+    //make sure the child cannot simply inherit the mask we test for
+    SignalSet current;
+    getSignalProcessMask(current);
+    REQUIRE(!current.isMember(SIGTERM));
+
+    SignalSet blocked;
+    blocked.add(SIGTERM);
+
+    SpawnAttr spawnAttr;
+    spawnAttr.setFlags(POSIX_SPAWN_SETSIGMASK);
+    spawnAttr.setSigMask(blocked);
+
+    auto proc = spawn({"sleep", "10"}, SpawnSettings().attr(spawnAttr).usePath());
+
+    //wait for stupid fork/exec systems like OpenBSD to actually exec
+    //so that the mask is set and our doctest signal handlers aren't active
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+    sendSignal(proc, SIGTERM);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    //SIGTERM is blocked so the child must still be running
+    REQUIRE(!proc.wait(WNOHANG).has_value());
+
+    sendSignal(proc, SIGKILL);
+    auto stat = proc.wait().value();
+    CHECK(WIFSIGNALED(stat));
+    CHECK(WTERMSIG(stat) == SIGKILL);
+}
+
 TEST_CASE("ProcessLike concept") {
     // pid_t and ChildProcess interchangeable
     auto proc = spawn({"sleep", "10"}, SpawnSettings().usePath());

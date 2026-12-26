@@ -11,6 +11,7 @@
 [system.h]:     ../inc/ptl/system.h
 [users.h]:      ../inc/ptl/users.h
 
+[accept()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html
 [bind()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/bind.html
 [chdir()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/chdir.html
 [chmod()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/chmod.html
@@ -37,6 +38,7 @@
 [getsockopt()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/getsockopt.html
 [kill()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/kill.html
 [lchown()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/lchown.html
+[listen()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/listen.html
 [lstat()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/lstat.html
 [mkdir()]:          https://pubs.opengroup.org/onlinepubs/9699919799/functions/mkdir.html
 [mkdirat()]:        https://pubs.opengroup.org/onlinepubs/9699919799/functions/mkdirat.html
@@ -72,6 +74,7 @@
 [setsid()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/setsid.html
 [setsockopt()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/setsockopt.html
 [setuid()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/setuid.html
+[shutdown()]:       https://pubs.opengroup.org/onlinepubs/9699919799/functions/shutdown.html
 [sigaction()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/sigaction.html
 [sigaddset()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/sigaddset.html
 [sigdelset()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/sigdelset.html
@@ -116,6 +119,7 @@
 
 | Name           | Exposed by                   | Header       | Availability
 |----------------|------------------------------|--------------|--------------
+|[accept()]      | `acceptSocket()`             | [socket.h]   | 
 |[bind()]        | `bindSocket()`               | [socket.h]   | 
 |[chdir()]       | `changeDirectory()`          | [file.h]     | 
 |[chmod()]       | `changeMode()`               | [file.h]     | 
@@ -144,6 +148,7 @@
 |[kill()]        | `sendSignal()`               | [signal.h]   | 
 |`lchmod()`      | `changeLinkMode()`           | [file.h]     | [Mac][lchmod-mac], [BSD][lchmod-bsd]
 |[lchown()]      | `changeLinkOwner()`          | [file.h]     | 
+|[listen()]      | `listenSocket()`             | [socket.h]   | 
 |[lstat()]       | `getLinkStatus()`            | [file.h]     | 
 |`mkostemps()`   | `FileDescriptor::openTemp()` | [file.h]     | [Linux][mkostemps-lin], [Mac][mkostemps-mac], [BSD][mkostemps-bsd], [Illumos][mkostemps-ill]
 |[mkdir()]       | `makeDirectory()`            | [file.h]     | 
@@ -182,6 +187,7 @@
 |[setsid()]      | `setSessionId()`             | [process.h]  |
 |[setsockopt()]  | `setSocketOption()`          | [socket.h]   |
 |[setuid()]      | `setUid()`                   | [identity.h] |
+|[shutdown()]    | `shutdownSocket()`           | [socket.h]   |
 |[sigabbrev_np()], [sys_signame], `sys_sigabbrev` | `signalName()` | [signal.h] | Various non-portable ways of obtaining a signal name. The `signalName()` is supported on all platforms and falls back on returning signal number converted to string if no known mapping is available
 |[sigaction()]   | `setSignalAction()`, `getSignalAction()` | [signal.h] | Note that `struct sigaction` is minimally wrapped by `SignalAction` class
 |[sigaddset()]   | `SignalSet::add()`           | [signal.h]   |

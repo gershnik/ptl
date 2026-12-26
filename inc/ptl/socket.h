@@ -47,6 +47,12 @@ namespace ptl::inline v0 {
 
         using socklen_t = ::socklen_t;
 
+        enum class Shutdown : int {
+            Read  = SHUT_RD,
+            Write = SHUT_WR,
+            Both  = SHUT_RDWR
+        };
+
         namespace impl {
             using SocketOptionValueType = void;
             using SocketBufferValueType = void;
@@ -121,6 +127,12 @@ namespace ptl::inline v0 {
 
         using socklen_t = int;
 
+        enum class Shutdown : int {
+            Read  = SD_RECEIVE,
+            Write = SD_SEND,
+            Both  = SD_BOTH
+        };
+
         namespace impl {
             using SocketOptionValueType = char;
             using SocketBufferValueType = char;
@@ -173,6 +185,52 @@ namespace ptl::inline v0 {
             handleError(PTL_ERROR_REF(err), impl::getSocketError(), "connect({}) failed", fd);
         else
             clearError(PTL_ERROR_REF(err));
+    }
+
+    inline void listenSocket(SocketLike auto && socket, int backlog,
+                             PTL_ERROR_REF_ARG(err))
+    requires(PTL_ERROR_REQ(err)) {
+        auto fd = c_socket(std::forward<decltype(socket)>(socket));
+        int res = ::listen(fd, backlog);
+        if (res != 0)
+            handleError(PTL_ERROR_REF(err), impl::getSocketError(), "listen({}, {}) failed", fd, backlog);
+        else
+            clearError(PTL_ERROR_REF(err));
+    }
+
+    inline auto acceptSocket(SocketLike auto && socket, sockaddr * address, socklen_t * address_len,
+                             PTL_ERROR_REF_ARG(err)) -> Socket
+    requires(PTL_ERROR_REQ(err)) {
+        auto fd = c_socket(std::forward<decltype(socket)>(socket));
+        Socket ret(::accept(fd, address, address_len));
+        if (!ret)
+            handleError(PTL_ERROR_REF(err), impl::getSocketError(), "accept({}) failed", fd);
+        else
+            clearError(PTL_ERROR_REF(err));
+        return ret;
+    }
+
+    inline auto acceptSocket(SocketLike auto && socket,
+                             PTL_ERROR_REF_ARG(err)) -> Socket
+    requires(PTL_ERROR_REQ(err)) {
+        return acceptSocket(std::forward<decltype(socket)>(socket), nullptr, nullptr, PTL_ERROR_REF(err));
+    }
+
+    inline void shutdownSocket(SocketLike auto && socket, int how,
+                               PTL_ERROR_REF_ARG(err))
+    requires(PTL_ERROR_REQ(err)) {
+        auto fd = c_socket(std::forward<decltype(socket)>(socket));
+        int res = ::shutdown(fd, how);
+        if (res != 0)
+            handleError(PTL_ERROR_REF(err), impl::getSocketError(), "shutdown({}, {}) failed", fd, how);
+        else
+            clearError(PTL_ERROR_REF(err));
+    }
+
+    inline void shutdownSocket(SocketLike auto && socket, Shutdown how,
+                               PTL_ERROR_REF_ARG(err))
+    requires(PTL_ERROR_REQ(err)) {
+        shutdownSocket(std::forward<decltype(socket)>(socket), int(how), PTL_ERROR_REF(err));
     }
 
     inline void getSocketName(SocketLike auto && socket, sockaddr * address, socklen_t * address_len,

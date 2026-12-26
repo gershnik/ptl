@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Added
+- `connectSocket()`, `listenSocket()`, `acceptSocket()` and `shutdownSocket()` wrappers for `connect()`, `listen()`, `accept()` and `shutdown()`
+- `SpawnAttr::setSigMask()` method wrapping `posix_spawnattr_setsigmask()`
+- `SpawnAttr::get()` and `SpawnFileActions::get()` now have non-const overloads, allowing their use with not-yet-wrapped mutating APIs.
+
 ## [1.11] - 2026-07-03
 
 ### Added

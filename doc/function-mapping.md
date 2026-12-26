@@ -34,6 +34,7 @@
 [gethostname()]:    https://pubs.opengroup.org/onlinepubs/9699919799/functions/gethostname.html
 [getpwnam_r()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/getpwnam_r.html
 [getpwuid_r()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/getpwuid_r.html
+[getrlimit()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/getrlimit.html
 [getsockname()]:    https://pubs.opengroup.org/onlinepubs/9699919799/functions/getsockname.html
 [getsockopt()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/getsockopt.html
 [kill()]:           https://pubs.opengroup.org/onlinepubs/9699919799/functions/kill.html
@@ -71,6 +72,7 @@
 [setegid()]:        https://pubs.opengroup.org/onlinepubs/9699919799/functions/setegid.html
 [seteuid()]:        https://pubs.opengroup.org/onlinepubs/9699919799/functions/seteuid.html
 [setpgid()]:        https://pubs.opengroup.org/onlinepubs/9699919799/functions/setpgid.html
+[setrlimit()]:      https://pubs.opengroup.org/onlinepubs/9699919799/functions/setrlimit.html
 [setsid()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/setsid.html
 [setsockopt()]:     https://pubs.opengroup.org/onlinepubs/9699919799/functions/setsockopt.html
 [setuid()]:         https://pubs.opengroup.org/onlinepubs/9699919799/functions/setuid.html
@@ -143,6 +145,7 @@
 |[gethostname()] | `getHostName()`              | [system.h]   |
 |[getpwnam_r()]  | `Passwd::getByName()`        | [users.h]    |
 |[getpwuid_r()]  | `Passwd::getById()`          | [users.h]    |
+|[getrlimit()]   | `getResourceLimit()`         | [system.h]   |
 |[getsockname()] | `getSocketName()`            | [socket.h]   |
 |[getsockopt()]  | `getSocketOption()`          | [socket.h]   |
 |[kill()]        | `sendSignal()`               | [signal.h]   | 
@@ -184,6 +187,7 @@
 |[seteuid()]     | `setEffectiveUid()`          | [identity.h] |
 |`setgroups()`   | `setGroups()`                | [identity.h] | [Linux][setgroups-lin], [Mac][setgroups-mac], [BSD][setgroups-bsd], [Illumos][setgroups-ill]
 |[setpgid()]     | `setProcessGroupId()`        | [process.h]  |
+|[setrlimit()]   | `setResourceLimit()`         | [system.h]   |
 |[setsid()]      | `setSessionId()`             | [process.h]  |
 |[setsockopt()]  | `setSocketOption()`          | [socket.h]   |
 |[setuid()]      | `setUid()`                   | [identity.h] |

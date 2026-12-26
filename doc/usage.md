@@ -154,11 +154,11 @@ Detailed coverage of each major area is split into its own document:
 - [File Operations](file.md): `FileDescriptor` objects, reading and writing, locking, mode and ownership, pipes, memory maps, directory operations.
 - [Processes](process.md): The `ChildProcess` RAII wrapper, waiting for children, sessions and process groups.
 - [Creating Processes](spawn.md): Creating child processes via `forkProcess`, the `spawn` family, and the `exec` family.
-- [Sockets](socket.md): The `Socket` wrapper, sending and receiving, type-checked socket options.
+- [Sockets](socket.md): The `Socket` wrapper, connecting and accepting connections, sending and receiving, type-checked socket options.
 - [Signals](signal.md): The `SignalSet` and `SignalAction` classes, sending and raising signals, installing handlers, process signal mask.
 - [User Identity](identity.md): Setting real and effective user and group ids, managing supplementary groups.
 - [User Information](users.md): Looking up entries in the user and group databases.
-- [System Information](system.md): System configuration queries and host name.
+- [System Facilities](system.md): System configuration queries, host name, and resource limits.
 
 For an exhaustive list of which Posix call is wrapped by which PTL function, see [function-mapping.md](function-mapping.md).
 

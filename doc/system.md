@@ -11,13 +11,14 @@
 - [Overview](#overview)
 - [systemConfig](#systemconfig)
 - [getHostName](#gethostname)
+- [getResourceLimit and setResourceLimit](#getresourcelimit-and-setresourcelimit)
 - [Notes on Windows](#notes-on-windows)
 
 <!-- /TOC -->
 
 ## Overview
 
-The `<ptl/system.h>` header is the catch-all for "give me some system-wide information" calls that do not naturally belong with file, process, signal, or identity facilities. As such, its membership grows on demand: it currently wraps `sysconf` and `gethostname`, and other small system-info calls may be added over time.
+The `<ptl/system.h>` header is the catch-all for "give me some system information" calls that do not naturally belong with file, process, signal, or identity facilities. As such, its membership grows on demand: it currently wraps `sysconf`, `gethostname`, `getrlimit` and `setrlimit`, and other small system-info calls may be added over time.
 
 Everything is under `namespace ptl`. The header is Posix only.
 
@@ -81,6 +82,40 @@ if (ec) {
 }
 ```
 
+## getResourceLimit and setResourceLimit
+
+`getResourceLimit` wraps `getrlimit` and `setResourceLimit` wraps `setrlimit`. They read and change the limits on the resources the current process can use: open files, stack size, core file size, and so on. The resource is identified by the appropriate `RLIMIT_*` constant.
+
+```cpp
+rlimit limit = getResourceLimit(RLIMIT_NOFILE);
+//limit.rlim_cur is the soft limit, the one actually enforced
+//limit.rlim_max is the hard limit, the ceiling for the soft one
+```
+
+The `rlimit` structure is not wrapped by PTL. Either of its fields can be `RLIM_INFINITY`, which means there is no limit.
+
+`setResourceLimit` always sets both the soft and the hard limit. To change only one of them, read the current values first:
+
+```cpp
+auto limit = getResourceLimit(RLIMIT_CORE);
+limit.rlim_cur = 0;                             //no core files
+setResourceLimit(RLIMIT_CORE, limit);
+```
+
+Any process can set its soft limit to any value up to the hard limit. It can also lower the hard limit, but raising it again requires privileges, so for an ordinary process lowering it is irreversible. Limits are inherited by child processes and preserved across `exec`.
+
+Both functions support both error modes. The typical failures are `EINVAL`, when the resource is not recognized or the soft limit is above the hard one, and `EPERM`, when trying to raise the hard limit without sufficient privileges:
+
+```cpp
+std::error_code ec;
+setResourceLimit(RLIMIT_NOFILE, limit, ec);
+if (ec) {
+    //the limits are unchanged
+}
+```
+
+If `getResourceLimit` reports a failure via an error code, the returned structure is zero-filled. Check the error code before using it, since zero is also a valid limit.
+
 ## Notes on Windows
 
-The entire header is unavailable on Windows. `sysconf` does not exist there at all, and while Winsock provides its own `gethostname`, it has different semantics and lives in a different header. If you need either kind of information on Windows, use the Win32 APIs directly.
+The entire header is unavailable on Windows. `sysconf`, `getrlimit` and `setrlimit` do not exist there at all, and while Winsock provides its own `gethostname`, it has different semantics and lives in a different header. If you need any of this functionality on Windows, use the Win32 APIs directly.

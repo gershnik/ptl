@@ -55,6 +55,69 @@ TEST_CASE( "gethostname" ) {
     str.resize(strlen(str.c_str()));
     CHECK(str == hostname);
 }
+
+TEST_CASE( "resource limits" ) {
+
+    const auto original = getResourceLimit(RLIMIT_NOFILE);
+    REQUIRE(original.rlim_cur > 64);
+
+    //limits are process-wide so restore them even if a check below fails
+    struct Restore {
+        const rlimit & limit;
+        ~Restore() {
+            std::error_code ec;
+            setResourceLimit(RLIMIT_NOFILE, limit, ec);
+        }
+    } restore{original};
+
+    //only touch the soft limit, lowering the hard one is irreversible
+    auto changed = original;
+    changed.rlim_cur = 64;
+    setResourceLimit(RLIMIT_NOFILE, changed);
+
+    auto res = getResourceLimit(RLIMIT_NOFILE);
+    CHECK(res.rlim_cur == 64);
+    CHECK(res.rlim_max == original.rlim_max);
+
+    //pre-existing error must be cleared on success
+    std::error_code ec = std::make_error_code(std::errc::io_error);
+    changed.rlim_cur = 63;
+    setResourceLimit(RLIMIT_NOFILE, changed, ec);
+    CHECK(!ec);
+
+    ec = std::make_error_code(std::errc::io_error);
+    res = getResourceLimit(RLIMIT_NOFILE, ec);
+    CHECK(!ec);
+    CHECK(res.rlim_cur == 63);
+    CHECK(res.rlim_max == original.rlim_max);
+}
+
+TEST_CASE( "resource limits errors" ) {
+
+    constexpr int invalidResource = 12345;
+
+    CHECK_THROWS_MATCHES(getResourceLimit(invalidResource), std::errc::invalid_argument);
+    std::error_code ec;
+    getResourceLimit(invalidResource, ec);
+    CHECK(errorEquals(ec, std::errc::invalid_argument));
+
+    rlimit limit = {};
+    limit.rlim_cur = 1;
+    limit.rlim_max = 2;
+    CHECK_THROWS_MATCHES(setResourceLimit(invalidResource, limit), std::errc::invalid_argument);
+    ec.clear();
+    setResourceLimit(invalidResource, limit, ec);
+    CHECK(errorEquals(ec, std::errc::invalid_argument));
+
+    //soft limit above the hard one
+    limit.rlim_cur = 2;
+    limit.rlim_max = 1;
+    CHECK_THROWS_MATCHES(setResourceLimit(RLIMIT_NOFILE, limit), std::errc::invalid_argument);
+    ec.clear();
+    setResourceLimit(RLIMIT_NOFILE, limit, ec);
+    CHECK(errorEquals(ec, std::errc::invalid_argument));
+}
+
 #endif
 
 }

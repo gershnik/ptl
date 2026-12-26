@@ -60,21 +60,21 @@ jobs:
           cxx_standards = [20, 23]
 
           macos_map = {
-            "15.4": 'macos-14',
             "16.4": 'macos-15',
-            "26.3": 'macos-15',
+            "26.6": 'macos-26',
+            "27.2": 'xcode-27',
           }
 
           win_platforms = ["x64", "Win32"]
 
           gcc_map = {
-            11: 'ubuntu-latest', 
-            12: 'ubuntu-latest', 
-            13: 'ubuntu-latest',
-            14: 'ubuntu-24.04'
+            11: 'ubuntu-22.04', 
           }
           gcc_cont_map = {
-            15: 'gcc:15.1',
+            12: 'gcc:12.5', 
+            13: 'gcc:13.4',
+            14: 'gcc:14.3', 
+            15: 'gcc:15.2',
             16: 'gcc:16.1'
           }
           clang_map = {
@@ -82,12 +82,12 @@ jobs:
             14: 'ubuntu-22.04', 
             15: 'ubuntu-22.04', 
             16: 'ubuntu-22.04',
-            17: 'ubuntu-latest', 
-            18: 'ubuntu-latest', 
-            19: 'ubuntu-latest', 
-            20: 'ubuntu-latest',
-            21: 'ubuntu-latest',
-            22: 'ubuntu-latest'
+            17: 'ubuntu-22.04', 
+            18: 'ubuntu-24.04', 
+            19: 'ubuntu-24.04', 
+            20: 'ubuntu-24.04',
+            21: 'ubuntu-26.04',
+            22: 'ubuntu-26.04'
           }
           emscripten_versions = [
             '3.1.70'
@@ -179,7 +179,7 @@ jobs:
           fi
         fi
 
-        if [[ '${{ matrix.os }}' == macos-* ]]; then
+        if [[ '${{ matrix.os }}' == macos-* || '${{ matrix.os }}' == xcode-* ]]; then
             echo "DEVELOPER_DIR=/Applications/Xcode_${{ matrix.version }}.app" >> $GITHUB_ENV
         fi
 

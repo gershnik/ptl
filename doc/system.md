@@ -84,37 +84,23 @@ if (ec) {
 
 ## getResourceLimit and setResourceLimit
 
-`getResourceLimit` wraps `getrlimit` and `setResourceLimit` wraps `setrlimit`. They read and change the limits on the resources the current process can use: open files, stack size, core file size, and so on. The resource is identified by the appropriate `RLIMIT_*` constant.
+`getResourceLimit` wraps `getrlimit` and `setResourceLimit` wraps `setrlimit`. Both take the appropriate `RLIMIT_*` constant. The limits are returned and passed as a plain `rlimit` structure, which is not wrapped by PTL:
 
 ```cpp
-rlimit limit = getResourceLimit(RLIMIT_NOFILE);
-//limit.rlim_cur is the soft limit, the one actually enforced
-//limit.rlim_max is the hard limit, the ceiling for the soft one
-```
-
-The `rlimit` structure is not wrapped by PTL. Either of its fields can be `RLIM_INFINITY`, which means there is no limit.
-
-`setResourceLimit` always sets both the soft and the hard limit. To change only one of them, read the current values first:
-
-```cpp
-auto limit = getResourceLimit(RLIMIT_CORE);
-limit.rlim_cur = 0;                             //no core files
+rlimit limit = getResourceLimit(RLIMIT_CORE);
+limit.rlim_cur = 0;
 setResourceLimit(RLIMIT_CORE, limit);
 ```
 
-Any process can set its soft limit to any value up to the hard limit. It can also lower the hard limit, but raising it again requires privileges, so for an ordinary process lowering it is irreversible. Limits are inherited by child processes and preserved across `exec`.
-
-Both functions support both error modes. The typical failures are `EINVAL`, when the resource is not recognized or the soft limit is above the hard one, and `EPERM`, when trying to raise the hard limit without sufficient privileges:
+As usual, both functions support both error modes:
 
 ```cpp
 std::error_code ec;
-setResourceLimit(RLIMIT_NOFILE, limit, ec);
+auto limit = getResourceLimit(RLIMIT_CORE, ec);
 if (ec) {
-    //the limits are unchanged
+    //handle failure, limit is zero-filled
 }
 ```
-
-If `getResourceLimit` reports a failure via an error code, the returned structure is zero-filled. Check the error code before using it, since zero is also a valid limit.
 
 ## Notes on Windows
 

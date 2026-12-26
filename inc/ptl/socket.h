@@ -164,6 +164,17 @@ namespace ptl::inline v0 {
             clearError(PTL_ERROR_REF(err));
     }
 
+    inline void connectSocket(SocketLike auto && socket, const sockaddr * address, socklen_t address_len,
+                              PTL_ERROR_REF_ARG(err))
+    requires(PTL_ERROR_REQ(err)) {
+        auto fd = c_socket(std::forward<decltype(socket)>(socket));
+        int res = ::connect(fd, address, address_len);
+        if (res != 0)
+            handleError(PTL_ERROR_REF(err), impl::getSocketError(), "connect({}) failed", fd);
+        else
+            clearError(PTL_ERROR_REF(err));
+    }
+
     inline void getSocketName(SocketLike auto && socket, sockaddr * address, socklen_t * address_len,
                               PTL_ERROR_REF_ARG(err))
     requires(PTL_ERROR_REQ(err)) {

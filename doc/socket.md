@@ -14,10 +14,13 @@
     - [Creating sockets](#creating-sockets)
     - [Socket-like arguments](#socket-like-arguments)
 - [Binding and local addresses](#binding-and-local-addresses)
+- [Listening and accepting](#listening-and-accepting)
+- [Connecting](#connecting)
 - [Sending and receiving](#sending-and-receiving)
     - [Connected sockets](#connected-sockets)
     - [Unconnected sockets](#unconnected-sockets)
     - [Scatter-gather and ancillary data](#scatter-gather-and-ancillary-data)
+- [Shutting down](#shutting-down)
 - [Socket options](#socket-options)
     - [Low-level form](#low-level-form)
     - [Typed form](#typed-form)
@@ -36,10 +39,10 @@ The `<ptl/socket.h>` header provides facilities for working with sockets. It con
 
 - A `Socket` RAII wrapper that owns a socket and closes it when it goes out of scope. On Posix this is just an alias for `FileDescriptor`. On Windows it is a separate class that wraps a `SOCKET` handle.
 - A `SocketLike` concept and a `c_socket` free function that let PTL methods accept raw socket handles, `Socket` objects, and your own socket-like types.
-- Free functions wrapping the common socket-related calls (`socket`, `bind`, `getsockname`, `recv`, `send`, `recvfrom`, `sendto`, `recvmsg`, `sendmsg`, `setsockopt`, `getsockopt`).
+- Free functions wrapping the common socket-related calls (`socket`, `bind`, `listen`, `accept`, `connect`, `shutdown`, `getsockname`, `recv`, `send`, `recvfrom`, `sendto`, `recvmsg`, `sendmsg`, `setsockopt`, `getsockopt`).
 - A `SockOptDesc` template and a collection of predefined option descriptors that bring compile-time type checking to socket options.
 
-The header does not wrap `connect`, `listen`, `accept`, `shutdown`, or DNS resolution. These are obvious gaps and are likely to appear in future versions.
+The header does not wrap DNS resolution. This is an obvious gap and is likely to be filled in a future version.
 
 Everything is under `namespace ptl`. As with the rest of PTL, methods come in two forms: one that throws on failure and one that takes a trailing error code argument. See the [Error Handling](usage.md#error-handling) section of the usage guide for the general rules.
 
@@ -120,6 +123,43 @@ Note the use of `ptl::socklen_t`. PTL aliases this to `::socklen_t` on Posix and
 
 The address structures themselves (`sockaddr`, `sockaddr_in`, `sockaddr_in6`, `sockaddr_un`, `in_addr`, `in6_addr`, and so on) are not wrapped by PTL. Use them as you would in plain Posix code.
 
+## Listening and accepting
+
+`listenSocket` wraps `listen`. It takes a bound socket and the backlog, which is the maximum number of pending connections:
+
+```cpp
+listenSocket(sock, SOMAXCONN);
+```
+
+`acceptSocket` wraps `accept`. It waits for an incoming connection and returns a new `Socket` that owns it:
+
+```cpp
+auto client = acceptSocket(sock);
+```
+
+If you want to know who connected, use the overload that also fills in the peer address:
+
+```cpp
+sockaddr_in peer = {};
+ptl::socklen_t peerLen = sizeof(peer);
+auto client = acceptSocket(sock, reinterpret_cast<sockaddr *>(&peer), &peerLen);
+```
+
+When you pass an error code object and the call fails, the returned `Socket` is empty.
+
+## Connecting
+
+`connectSocket` wraps `connect`. It takes a socket and the address to connect to, in the same form as `bindSocket`:
+
+```cpp
+sockaddr_in addr = {};
+addr.sin_family = AF_INET;
+addr.sin_port = htons(8080);
+addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+connectSocket(sock, reinterpret_cast<const sockaddr *>(&addr), sizeof(addr));
+```
+
 ## Sending and receiving
 
 PTL provides `sendSocket` and `receiveSocket` as overloaded function names that cover the three Posix call shapes: the basic byte-buffer form, the form with an explicit peer address, and the message form with scatter-gather and ancillary data.
@@ -169,6 +209,26 @@ auto sent     = sendSocket(sock, &msg, /*flags*/0);
 ```
 
 This form is Posix only. Windows has no equivalent of `msghdr`.
+
+## Shutting down
+
+`shutdownSocket` wraps `shutdown`. It stops communication in one or both directions without closing the socket:
+
+```cpp
+shutdownSocket(sock, Shutdown::Write);   //we are done sending, but can still receive
+```
+
+The direction is given by the `Shutdown` enumeration:
+
+| Value             | Posix       | Windows
+|-------------------|-------------|-------------
+| `Shutdown::Read`  | `SHUT_RD`   | `SD_RECEIVE`
+| `Shutdown::Write` | `SHUT_WR`   | `SD_SEND`
+| `Shutdown::Both`  | `SHUT_RDWR` | `SD_BOTH`
+
+There is also an overload that takes a raw `int`, if you prefer to use the platform constants directly.
+
+The `Socket` object still owns the socket after this call and closes it as usual.
 
 ## Socket options
 
@@ -329,7 +389,7 @@ Most of `<ptl/socket.h>` works on Windows via Winsock 2, but the surface is narr
 
 What works:
 
-- `Socket`, `createSocket`, `bindSocket`, `getSocketName`.
+- `Socket`, `createSocket`, `bindSocket`, `listenSocket`, `acceptSocket`, `connectSocket`, `shutdownSocket`, `getSocketName`.
 - `receiveSocket` and `sendSocket` in their byte-buffer and peer-address forms.
 - `setSocketOption` and `getSocketOption` in all three forms.
 - All predefined option descriptors whose underlying option is available on Windows.

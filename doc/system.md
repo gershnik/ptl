@@ -11,13 +11,14 @@
 - [Overview](#overview)
 - [systemConfig](#systemconfig)
 - [getHostName](#gethostname)
+- [getResourceLimit and setResourceLimit](#getresourcelimit-and-setresourcelimit)
 - [Notes on Windows](#notes-on-windows)
 
 <!-- /TOC -->
 
 ## Overview
 
-The `<ptl/system.h>` header is the catch-all for "give me some system-wide information" calls that do not naturally belong with file, process, signal, or identity facilities. As such, its membership grows on demand: it currently wraps `sysconf` and `gethostname`, and other small system-info calls may be added over time.
+The `<ptl/system.h>` header is the catch-all for "give me some system information" calls that do not naturally belong with file, process, signal, or identity facilities. As such, its membership grows on demand: it currently wraps `sysconf`, `gethostname`, `getrlimit` and `setrlimit`, and other small system-info calls may be added over time.
 
 Everything is under `namespace ptl`. The header is Posix only.
 
@@ -81,6 +82,26 @@ if (ec) {
 }
 ```
 
+## getResourceLimit and setResourceLimit
+
+`getResourceLimit` wraps `getrlimit` and `setResourceLimit` wraps `setrlimit`. Both take the appropriate `RLIMIT_*` constant. The limits are returned and passed as a plain `rlimit` structure, which is not wrapped by PTL:
+
+```cpp
+rlimit limit = getResourceLimit(RLIMIT_CORE);
+limit.rlim_cur = 0;
+setResourceLimit(RLIMIT_CORE, limit);
+```
+
+As usual, both functions support both error modes:
+
+```cpp
+std::error_code ec;
+auto limit = getResourceLimit(RLIMIT_CORE, ec);
+if (ec) {
+    //handle failure, limit is zero-filled
+}
+```
+
 ## Notes on Windows
 
-The entire header is unavailable on Windows. `sysconf` does not exist there at all, and while Winsock provides its own `gethostname`, it has different semantics and lives in a different header. If you need either kind of information on Windows, use the Win32 APIs directly.
+The entire header is unavailable on Windows. `sysconf`, `getrlimit` and `setrlimit` do not exist there at all, and while Winsock provides its own `gethostname`, it has different semantics and lives in a different header. If you need any of this functionality on Windows, use the Win32 APIs directly.

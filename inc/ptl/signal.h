@@ -126,7 +126,9 @@ namespace ptl::inline v0 {
     }
 
     #ifndef _WIN32
-    using struct_sigaction = struct ::sigaction;
+    //using struct_sigaction = struct ::sigaction;
+    //older GCCs issue bogus warning when using 'using' for this
+    typedef struct ::sigaction struct_sigaction;
 
     class SignalAction : public struct_sigaction {
     private:

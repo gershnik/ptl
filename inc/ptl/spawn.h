@@ -48,6 +48,8 @@ namespace ptl::inline v0 {
         
         auto get() const noexcept -> const posix_spawn_file_actions_t *
             { return &m_wrapped; }
+        auto get() noexcept -> posix_spawn_file_actions_t *
+            { return &m_wrapped; }
 
         void addClose(FileDescriptorLike auto && fd) {
             posixCheck(posix_spawn_file_actions_addclose(&m_wrapped, 
@@ -111,12 +113,17 @@ namespace ptl::inline v0 {
         
         auto get() const noexcept -> const posix_spawnattr_t *
             { return &m_wrapped; }
+        auto get() noexcept -> posix_spawnattr_t *
+            { return &m_wrapped; }
         
         void setFlags(short flags) {
             posixCheck(posix_spawnattr_setflags(&m_wrapped, flags), "posix_spawnattr_setflags failed");
         }
         void setSigDefault(const SignalSet & signals) {
             posixCheck(posix_spawnattr_setsigdefault(&m_wrapped, &signals.get()), "posix_spawnattr_setsigdefault failed");
+        }
+        void setSigMask(const SignalSet & signals) {
+            posixCheck(posix_spawnattr_setsigmask(&m_wrapped, &signals.get()), "posix_spawnattr_setsigmask failed");
         }
         void setPGroup(pid_t pgroup = 0) {
             posixCheck(posix_spawnattr_setpgroup(&m_wrapped, pgroup), "posix_spawnattr_setpgroup failed");

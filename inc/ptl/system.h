@@ -11,6 +11,8 @@
 
 #ifndef _WIN32
 
+#include <sys/resource.h>
+
 namespace ptl::inline v0 {
 
     inline auto systemConfig(int name) -> std::optional<long>{
@@ -36,6 +38,26 @@ namespace ptl::inline v0 {
         }
     }
 
+    inline auto getResourceLimit(int resource, PTL_ERROR_REF_ARG(err)) -> ::rlimit
+    requires(PTL_ERROR_REQ(err)) {
+        ::rlimit ret = {};
+        if (::getrlimit(resource, &ret) != 0) {
+            handleError(PTL_ERROR_REF(err), errno, "getrlimit({}) failed", resource);
+        } else {
+            clearError(PTL_ERROR_REF(err));
+        }
+        return ret;
+    }
+
+    inline void setResourceLimit(int resource, const rlimit & val,
+                                 PTL_ERROR_REF_ARG(err))
+    requires(PTL_ERROR_REQ(err)) {
+        if (::setrlimit(resource, &val) != 0) {
+            handleError(PTL_ERROR_REF(err), errno, "setrlimit({}) failed", resource);
+        } else {
+            clearError(PTL_ERROR_REF(err));
+        }
+    }
 }
 
 #endif

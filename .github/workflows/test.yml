@@ -154,7 +154,7 @@ jobs:
     
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: System Setup
       shell: bash
@@ -211,7 +211,7 @@ jobs:
     
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: System Setup
       shell: bash
@@ -238,7 +238,7 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Setup
       run: |
@@ -267,7 +267,7 @@ jobs:
     
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Configure
       shell: cmd
@@ -292,7 +292,7 @@ jobs:
     
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Install Cygwin
       uses: egor-tensin/setup-cygwin@v4
@@ -327,7 +327,7 @@ jobs:
         arch: [x86_64]
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Enable KVM
       run: |
@@ -336,7 +336,7 @@ jobs:
         sudo udevadm trigger --name-match=kvm
 
     - name: AVD cache
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       id: avd-cache
       with:
         path: |
@@ -385,7 +385,7 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Install pre-requisites
       run: |

@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+## [1.12] - 2026-12-27
+
 ### Added
 - `connectSocket()`, `listenSocket()`, `acceptSocket()` and `shutdownSocket()` wrappers for `connect()`, `listen()`, `accept()` and `shutdown()`
 - `SpawnAttr::setSigMask()` method wrapping `posix_spawnattr_setsigmask()`
@@ -151,3 +153,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.9]: https://github.com/gershnik/ptl/releases/v1.9
 [1.10]: https://github.com/gershnik/ptl/releases/v1.10
 [1.11]: https://github.com/gershnik/ptl/releases/v1.11
+[1.12]: https://github.com/gershnik/ptl/releases/v1.12
